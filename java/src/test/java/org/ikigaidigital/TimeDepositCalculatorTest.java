@@ -1,5 +1,6 @@
 package org.ikigaidigital;
 
+import org.ikigaidigital.interest.InterestStrategy;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -143,6 +144,26 @@ class TimeDepositCalculatorTest {
         assertThat(basic.getBalance()).isEqualTo(3002.50);
         assertThat(student.getBalance()).isEqualTo(2000.00);
         assertThat(premium.getBalance()).isEqualTo(1205.00);
+    }
+
+    @Test
+    void appliesANewPlanWithoutChangingTheCalculationLogic() {
+        InterestStrategy flatBonus = new InterestStrategy() {
+            @Override
+            public String planType() {
+                return "gold";
+            }
+
+            @Override
+            public double monthlyInterest(TimeDeposit deposit, long ageInDays) {
+                return 7.50;
+            }
+        };
+        TimeDeposit deposit = deposit("gold", 1000.00, 1);
+
+        new TimeDepositCalculator(List.of(flatBonus)).updateBalance(List.of(deposit), AS_OF);
+
+        assertThat(deposit.getBalance()).isEqualTo(1007.50);
     }
 
     private static TimeDeposit deposit(String planType, double balance, int ageInDays) {
