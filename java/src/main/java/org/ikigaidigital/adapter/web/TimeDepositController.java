@@ -10,6 +10,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -48,7 +49,7 @@ class TimeDepositController implements TimeDepositsApi {
         return new org.ikigaidigital.adapter.web.model.TimeDeposit(
                 deposit.getId(),
                 deposit.getPlanType(),
-                BigDecimal.valueOf(deposit.getBalance()),
+                BigDecimal.valueOf(deposit.getBalance()).setScale(2, RoundingMode.HALF_UP),
                 deposit.getOpenedDate(),
                 deposit.getLastInterestAppliedDate(),
                 withdrawals);

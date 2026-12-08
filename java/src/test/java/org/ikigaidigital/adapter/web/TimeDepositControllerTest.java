@@ -15,6 +15,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -62,7 +63,9 @@ class TimeDepositControllerTest {
                           {"id": 2, "planType": "student", "balance": 2000.00, "openedDate": "2024-02-01",
                            "lastInterestAppliedDate": "2024-05-01",
                            "withdrawals": []}
-                        ]""", JsonCompareMode.STRICT));
+                        ]""", JsonCompareMode.STRICT))
+                // the JSON comparison above treats 2000 and 2000.00 as equal
+                .andExpect(content().string(containsString("\"balance\":2000.00")));
     }
 
     @Test
