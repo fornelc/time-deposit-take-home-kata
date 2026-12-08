@@ -1,142 +1,135 @@
-# Time Deposit Refactoring Kata - Take-Home Assignment
+# Time deposits
 
-## Background
+A REST API and database around the existing time deposit calculator, whose results are unchanged.
 
-At XA Bank, a junior developer implemented the domain logic for a time deposit (savings)
-product. The calculation **works correctly and is running in production**. What is missing is
-everything around it: there is no API and no persistence.
+[The assignment](docs/ASSIGNMENT.md) · [Assumptions](ASSUMPTIONS.md) · [AI usage](AI_USAGE.md)
 
-Your job is to build that missing layer around the existing calculator.
+Java 17 · Spring Boot 4.2 · PostgreSQL 19 · Flyway · OpenAPI · Testcontainers
 
-The existing `TimeDepositCalculator.updateBalance` method is **functioning correctly** in
-production; keep its behaviour unchanged.
+## Requirements
 
-The starter projects in this repository are that developer's original code, and **the code is
-the source of truth**. The description below is here to help you understand what it does — if
-the words and the code ever disagree, the code wins.
+- JDK 17
+- Maven 3.8 or later
+- Docker with Docker Compose, **running**
 
-## Starters
+You don't need to install PostgreSQL: it runs in Docker.
 
-The same calculator is provided in five languages. **Pick exactly ONE** and build your solution
-in it.
+## Run the application
 
-| Folder | Language | Build / test |
-|--------|----------|--------------|
-| `java/` | Java | `mvn test` |
-| `kotlin/` | Kotlin | `mvn test` |
-| `c#/` | C# | `dotnet test c#/time-deposit-kata-net.sln` |
-| `python/` | Python | `python3 -m unittest` (run from `python/`) |
-| `typescript/` | TypeScript | `yarn test` (this starts Jest in watch mode — press `q` to quit) |
+```sh
+cd java
+mvn spring-boot:run
+```
 
-Prerequisites: JDK 17 for `java/` and `kotlin/` (run `mvn` from inside those folders), .NET 9 for
-`c#/`, Node 16+ for `typescript/`, Python 3 for `python/`.
+This starts PostgreSQL in Docker, creates the tables, loads sample data and serves the API on
+port 8080. Stop it with `Ctrl + C`.
 
-Java is the reference implementation. If a port of the calculator ever disagrees with the Java
-numbers, **Java defines what is correct**.
+Run the command from the `java` folder, where `compose.yaml` is. If port 8080 is taken, add
+`-Dspring-boot.run.arguments=--server.port=8081` and use that port below.
 
-## Existing behaviour (what the code does)
+## Try the API with Swagger UI
 
-`TimeDepositCalculator.updateBalance` takes the list of time deposits and an as-of date, and
-updates each deposit's balance in place.
+Open <http://localhost:8080/swagger-ui.html>.
 
-All rates are **annual**. The plan rules are:
+1. **See the deposits.** Open `GET /time-deposits`, click **Try it out**, then **Execute**.
+2. **Update the balances.** Open `POST /time-deposits/balance-updates`, click **Try it out**, then
+   **Execute**. The answer is `204 No Content`. Leave `date` empty to use today, or give one as
+   `yyyy-mm-dd`.
+3. **See the result.** Execute the `GET` again.
 
-| Plan type (`planType`) | Annual rate | Earns interest when |
-|------------------------|-------------|---------------------|
-| `basic` | 1% | age > 30 days |
-| `student` | 3% | 30 < age < 366 days |
-| `premium` | 5% | age > 45 days |
-| anything else | — | never |
+Each call adds one month of interest. With the sample data and today's date, the first call does
+this:
 
-- **Age** is the number of whole days between a deposit's `openedDate` and the as-of date.
-- Each call adds one month of interest to the balance: `balance × annualRate / 12`.
-- The interest is **rounded to 2 decimal places with half-up rounding** — in the Java reference
-  `new BigDecimal(interest).setScale(2, RoundingMode.HALF_UP)` — and then added to the balance.
-- No plan earns anything while **age ≤ 30 days**.
-- When a run calculates interest greater than zero for a deposit, the calculator **records the
-  as-of date in `lastInterestAppliedDate`**. It never reads that field back.
-- **Unknown `planType` values earn nothing.**
+| id | Plan | Balance before | Balance after | Why |
+|----|------|----------------|---------------|-----|
+| 1 | basic | 1000.00 | 1000.83 | earns interest |
+| 2 | basic | 5000.00 | 5000.00 | 30 days old or less |
+| 3 | student | 2000.00 | 2005.00 | earns interest |
+| 4 | student | 3000.00 | 3000.00 | more than a year old |
+| 5 | premium | 10000.00 | 10041.67 | earns interest |
+| 6 | premium | 8000.00 | 8000.00 | 45 days old or less |
 
-The test files shipped with the starters are placeholders: they construct a deposit and assert
-nothing about its balance.
+The same with `curl`:
 
-## What you must build
+```sh
+curl http://localhost:8080/time-deposits
+curl -X POST http://localhost:8080/time-deposits/balance-updates
+curl -X POST "http://localhost:8080/time-deposits/balance-updates?date=2030-01-31"
+```
 
-1. **A REST API with exactly two endpoints:**
-   - retrieve all time deposits;
-   - update the balances of all time deposits. This endpoint accepts an **optional date
-     parameter that defaults to today**.
-   - OpenAPI/Swagger documentation (and any health endpoint) does **not** count towards the
-     "exactly two".
-2. **Persistence:** store the time deposits in a database. Seeding that database with your own
-   data is your job and is **not** an endpoint.
-3. **The retrieval endpoint returns each deposit as** `id`, `planType`, `balance`, `openedDate`,
-   `lastInterestAppliedDate`, `withdrawals`.
-4. **Tables:**
+The database keeps its data between runs. To start again, run `docker compose down -v` in `java`.
 
-   `timeDeposits`
+## Run the tests
 
-   | Column | Type |
-   |--------|------|
-   | `id` | Integer (primary key) |
-   | `planType` | String (required) |
-   | `openedDate` | Date (required) |
-   | `lastInterestAppliedDate` | Date (nullable) |
-   | `balance` | Decimal (required) |
+```sh
+cd java
+mvn test
+```
 
-   `withdrawals`
+Docker must be running: the database tests start their own PostgreSQL with Testcontainers.
 
-   | Column | Type |
-   |--------|------|
-   | `id` | Integer (primary key) |
-   | `timeDepositId` | Integer (foreign key, required) |
-   | `amount` | Decimal (required) |
-   | `date` | Date (required) |
+## Design
 
-## Constraints and limitations
+The API contract is [`time-deposits.yaml`](java/src/main/resources/static/openapi/time-deposits.yaml).
+The build generates the controller interface and the response classes from it, and Swagger UI
+shows the same file.
 
-- The existing calculation **results must be preserved** — the same inputs must produce the same
-  balances. Prove it with tests that assert **literal expected values**; do not re-implement the
-  calculation in the test code.
-- Handling invalid input, unknown plan types, or exceptions is **not required**.
-- A **single currency** is assumed.
-- The design must be **extensible** to accommodate future complexity in interest calculation.
-- Some details are deliberately left out of the brief — see the Assumptions section below.
+The code follows hexagonal architecture:
 
-## Code quality
+```mermaid
+flowchart LR
+    client([Swagger UI or curl])
 
-- Adhere to SOLID principles, design patterns and clean-code practices where applicable.
-- Use any tools, frameworks or libraries you find suitable.
-- Preferred stack:
-  - Use an OpenAPI Swagger contract.
-  - Embrace Hexagonal Architecture.
-  - Follow atomic commit practices.
-  - Utilise testcontainers.
+    subgraph web [adapter.web]
+        controller[TimeDepositController]
+    end
 
-## AI-assisted development
+    subgraph app [application]
+        listDeposits[ListTimeDeposits]
+        updateBalances[UpdateBalances]
+        port{{TimeDepositRepository<br/>port}}
+    end
 
-Set up and use an AI harness or agent workflow throughout the exercise, and document it in
-`AI_USAGE.md`. `AI_USAGE.md` must contain:
+    subgraph domain [domain]
+        calculator[TimeDepositCalculator]
+        strategies[InterestStrategy<br/>basic, student, premium]
+    end
 
-- the agent setup — a single agent or multiple agents, and briefly what the setup is / what each
-  agent does;
-- the model(s) you used;
-- the cost — approximate subscription or API spend, tokens if known.
+    subgraph persistence [adapter.persistence]
+        adapter[TimeDepositPersistenceAdapter]
+    end
 
-## Assumptions
+    database[(PostgreSQL)]
 
-Record your assumptions in `ASSUMPTIONS.md`. Some details are left out of this brief on purpose:
-for each one you notice, write a line or two — what was unclear, what you assumed, and why.
-Assumptions belong only in `ASSUMPTIONS.md`.
+    client -->|HTTP| controller
+    controller --> listDeposits
+    controller --> updateBalances
+    listDeposits --> port
+    updateBalances --> port
+    updateBalances --> calculator
+    calculator --> strategies
+    port -. implemented by .- adapter
+    adapter -->|JPA| database
+```
 
-## Submission
+The packages are under `java/src/main/java/org/ikigaidigital`:
 
-- Provide clear instructions on how to trigger the endpoints using the Swagger contract.
-- **Do not** create a pull request or a new branch in the ikigai-digital repository. Fork the
-  repository into your own public GitHub repository and develop the solution there.
-- Email the link to your public GitHub repository.
-- The final solution must include **exactly two API endpoints**.
-- Include `ASSUMPTIONS.md` (see above).
-- Include `AI_USAGE.md` (see above).
-- Include tests that show your work did not change the existing calculator's results. Assert
-  literal expected values; do not re-implement the calculation in the test code.
+| Package | Contents |
+|---------|----------|
+| root and `interest` | domain: `TimeDeposit`, `TimeDepositCalculator` and one strategy per plan |
+| `application` | use cases, and the `TimeDepositRepository` port |
+| `adapter.web` | REST controller |
+| `adapter.persistence` | the port implemented with JPA |
+
+An ArchUnit test fails the build if code outside the adapters depends on them.
+
+- **Adding a plan:** implement `InterestStrategy` and add it to the list in
+  `TimeDepositCalculator`. The calculation loop doesn't change.
+- **Existing behaviour:** tests that assert literal values were written before the refactoring.
+- **Money:** the existing `TimeDeposit` class uses `Double` and is unchanged. The database stores
+  exact decimals, and the persistence adapter converts between them.
+- **Updates:** one transaction reads, calculates and saves, locking the rows so that two updates
+  can't overwrite each other.
+
+At startup Flyway warns that PostgreSQL 19 is newer than the versions it has been verified with,
+and springdoc notes that the documentation pages are enabled. Both are expected.
