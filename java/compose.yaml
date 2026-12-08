@@ -1,0 +1,12 @@
+# The database for running the application locally. Spring Boot starts and stops it.
+name: time-deposit
+
+services:
+  postgres:
+    image: postgres:19-alpine
+    environment:
+      POSTGRES_DB: timedeposit
+      POSTGRES_USER: timedeposit
+      POSTGRES_PASSWORD: local-only
+    ports:
+      - "5432"

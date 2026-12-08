@@ -17,3 +17,9 @@
 - **Unclear:** whether withdrawals should be subtracted from a balance when interest is calculated.
 - **Assumed:** no. The stored balance already reflects them, and they are returned as history only.
 - **Why:** the calculator takes no withdrawals, and the two endpoints do not create any.
+
+## Precision of money
+
+- **Unclear:** how many decimal places the `Decimal` columns hold.
+- **Assumed:** two (`NUMERIC(19, 2)`), so balances are stored in whole cents.
+- **Why:** there is a single currency, and the calculator rounds interest to two decimals.
