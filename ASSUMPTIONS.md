@@ -21,5 +21,6 @@
 ## Precision of money
 
 - **Unclear:** how many decimal places the `Decimal` columns hold.
-- **Assumed:** two (`NUMERIC(19, 2)`), so balances are stored in whole cents.
+- **Assumed:** two (`NUMERIC(19, 2)`), so balances are stored in whole cents. A calculated balance
+  such as `123.96000000000001` is rounded half-up when it is saved.
 - **Why:** there is a single currency, and the calculator rounds interest to two decimals.
