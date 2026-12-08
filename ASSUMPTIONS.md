@@ -30,3 +30,15 @@
 - **Unclear:** what the update endpoint should return.
 - **Assumed:** nothing (`204 No Content`). The new balances are read with the retrieval endpoint.
 - **Why:** the brief asks it to update balances, not to report them.
+
+## Two updates at the same moment
+
+- **Unclear:** what should happen when an update starts while another is running.
+- **Assumed:** the second waits for the first and then pays on the new balances.
+- **Why:** every call pays one month, so two calls must not end up paying once.
+
+## What "today" means
+
+- **Unclear:** which time zone decides today's date when the update gets no date.
+- **Assumed:** the time zone of the server.
+- **Why:** the brief mentions no time zone, and a deposit has only dates.

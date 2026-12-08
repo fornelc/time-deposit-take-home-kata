@@ -7,7 +7,11 @@ import java.util.List;
 /** What the application needs from storage, whatever the storage is. */
 public interface TimeDepositRepository {
 
-    List<TimeDeposit> findAll();
+    /**
+     * Loads every deposit and locks it until the current transaction ends, so that a second
+     * update waits instead of calculating from balances that are about to change.
+     */
+    List<TimeDeposit> findAllForUpdate();
 
     List<TimeDepositWithWithdrawals> findAllWithWithdrawals();
 

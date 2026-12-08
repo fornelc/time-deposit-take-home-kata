@@ -5,7 +5,7 @@ import org.ikigaidigital.adapter.web.api.TimeDepositsApi;
 import org.ikigaidigital.adapter.web.model.Withdrawal;
 import org.ikigaidigital.application.ListTimeDeposits;
 import org.ikigaidigital.application.TimeDepositWithWithdrawals;
-import org.springframework.http.HttpStatus;
+import org.ikigaidigital.application.UpdateBalances;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -18,8 +18,11 @@ class TimeDepositController implements TimeDepositsApi {
 
     private final ListTimeDeposits listTimeDeposits;
 
-    TimeDepositController(ListTimeDeposits listTimeDeposits) {
+    private final UpdateBalances updateBalances;
+
+    TimeDepositController(ListTimeDeposits listTimeDeposits, UpdateBalances updateBalances) {
         this.listTimeDeposits = listTimeDeposits;
+        this.updateBalances = updateBalances;
     }
 
     @Override
@@ -31,7 +34,8 @@ class TimeDepositController implements TimeDepositsApi {
 
     @Override
     public ResponseEntity<Void> updateBalances(LocalDate date) {
-        return ResponseEntity.status(HttpStatus.NOT_IMPLEMENTED).build();
+        updateBalances.update(date);
+        return ResponseEntity.noContent().build();
     }
 
     /** From the domain objects to the shape the API contract promises. */

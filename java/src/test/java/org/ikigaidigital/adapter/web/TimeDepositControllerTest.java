@@ -12,7 +12,11 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.json.JsonCompareMode;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -66,5 +70,43 @@ class TimeDepositControllerTest {
         mvc.perform(get("/time-deposits"))
                 .andExpect(status().isOk())
                 .andExpect(content().json("[]", JsonCompareMode.STRICT));
+    }
+
+    @Test
+    void updatesEveryBalanceAsOfTheGivenDate() throws Exception {
+        jdbc.update("""
+                INSERT INTO "timeDeposits" ("id", "planType", "openedDate", "balance")
+                VALUES (1, 'basic',   DATE '2024-01-01', 1000.00),
+                       (2, 'student', DATE '2024-02-01', 2000.00),
+                       (3, 'premium', DATE '2024-06-01', 1200.00)""");
+
+        mvc.perform(post("/time-deposits/balance-updates").param("date", "2024-06-15"))
+                .andExpect(status().isNoContent());
+
+        assertThat(storedDeposits()).containsExactly(
+                "1 1000.83 2024-06-15",
+                "2 2005.00 2024-06-15",
+                "3 1200.00 never");
+    }
+
+    @Test
+    void rejectsAnInvalidDateWithoutUpdating() throws Exception {
+        jdbc.update("""
+                INSERT INTO "timeDeposits" ("id", "planType", "openedDate", "balance")
+                VALUES (1, 'basic', DATE '2024-01-01', 1000.00)""");
+
+        mvc.perform(post("/time-deposits/balance-updates").param("date", "15/06/2024"))
+                .andExpect(status().isBadRequest());
+
+        assertThat(storedDeposits()).containsExactly("1 1000.00 never");
+    }
+
+    /** Each deposit as "id balance lastInterestAppliedDate". */
+    private List<String> storedDeposits() {
+        return jdbc.queryForList("""
+                SELECT concat_ws(' ', "id", "balance", coalesce("lastInterestAppliedDate"::text, 'never'))
+                FROM "timeDeposits"
+                ORDER BY "id"
+                """, String.class);
     }
 }

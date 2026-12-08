@@ -3,7 +3,6 @@ package org.ikigaidigital.adapter.persistence;
 import org.ikigaidigital.TimeDeposit;
 import org.ikigaidigital.application.TimeDepositRepository;
 import org.ikigaidigital.application.TimeDepositWithWithdrawals;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,9 +21,9 @@ class TimeDepositPersistenceAdapter implements TimeDepositRepository {
     }
 
     @Override
-    @Transactional(readOnly = true)
-    public List<TimeDeposit> findAll() {
-        return jpaRepository.findAll(Sort.by("id")).stream()
+    @Transactional
+    public List<TimeDeposit> findAllForUpdate() {
+        return jpaRepository.findAllLockingRows().stream()
                 .map(TimeDepositEntity::toDomain)
                 .toList();
     }

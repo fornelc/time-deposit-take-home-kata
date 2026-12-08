@@ -53,7 +53,7 @@ class TimeDepositPersistenceAdapterTest {
 
     @Test
     void findsEveryDepositInIdOrder() {
-        assertThat(repository.findAll())
+        assertThat(repository.findAllForUpdate())
                 .extracting(TimeDeposit::getId, TimeDeposit::getPlanType, TimeDeposit::getBalance,
                         TimeDeposit::getOpenedDate, TimeDeposit::getLastInterestAppliedDate)
                 .containsExactly(
@@ -74,7 +74,7 @@ class TimeDepositPersistenceAdapterTest {
 
     @Test
     void savesTheBalanceAndTheLastInterestDate() {
-        TimeDeposit deposit = repository.findAll().get(0);
+        TimeDeposit deposit = repository.findAllForUpdate().get(0);
         deposit.setBalance(1001.33);
         deposit.setLastInterestAppliedDate(LocalDate.of(2024, 6, 15));
 
@@ -87,7 +87,7 @@ class TimeDepositPersistenceAdapterTest {
 
     @Test
     void savesEveryDepositInTheList() {
-        List<TimeDeposit> deposits = repository.findAll();
+        List<TimeDeposit> deposits = repository.findAllForUpdate();
         deposits.get(0).setBalance(1001.33);
         deposits.get(1).setBalance(2005.00);
 
@@ -103,7 +103,7 @@ class TimeDepositPersistenceAdapterTest {
             "10.125,             10.13",
     })
     void storesTheBalanceInWholeCents(double balance, String stored) {
-        TimeDeposit deposit = repository.findAll().get(0);
+        TimeDeposit deposit = repository.findAllForUpdate().get(0);
         deposit.setBalance(balance);
 
         repository.updateBalances(List.of(deposit));
