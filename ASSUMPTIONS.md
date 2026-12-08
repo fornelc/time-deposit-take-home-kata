@@ -24,3 +24,9 @@
 - **Assumed:** two (`NUMERIC(19, 2)`), so balances are stored in whole cents. A calculated balance
   such as `123.96000000000001` is rounded half-up when it is saved.
 - **Why:** there is a single currency, and the calculator rounds interest to two decimals.
+
+## Response of the balance update
+
+- **Unclear:** what the update endpoint should return.
+- **Assumed:** nothing (`204 No Content`). The new balances are read with the retrieval endpoint.
+- **Why:** the brief asks it to update balances, not to report them.
