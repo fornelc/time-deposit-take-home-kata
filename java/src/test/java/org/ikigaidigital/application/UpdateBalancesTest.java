@@ -12,6 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 
 class UpdateBalancesTest {
 
@@ -25,16 +26,18 @@ class UpdateBalancesTest {
     void savesTheCalculatedBalances() {
         updateBalances.update(LocalDate.of(2024, 3, 1));
 
-        assertThat(repository.saved).containsExactly(deposit);
-        assertThat(deposit.getBalance()).isEqualTo(1000.83);
-        assertThat(deposit.getLastInterestAppliedDate()).isEqualTo(LocalDate.of(2024, 3, 1));
+        assertThat(repository.saved)
+                .extracting(TimeDeposit::getBalance, TimeDeposit::getLastInterestAppliedDate)
+                .containsExactly(tuple(1000.83, LocalDate.of(2024, 3, 1)));
     }
 
     @Test
     void usesTodayWhenNoDateIsGiven() {
         updateBalances.update(null);
 
-        assertThat(deposit.getLastInterestAppliedDate()).isEqualTo(LocalDate.of(2024, 6, 15));
+        assertThat(repository.saved)
+                .extracting(TimeDeposit::getLastInterestAppliedDate)
+                .containsExactly(LocalDate.of(2024, 6, 15));
     }
 
     private static class InMemoryRepository implements TimeDepositRepository {
@@ -58,7 +61,9 @@ class UpdateBalancesTest {
 
         @Override
         public void updateBalances(List<TimeDeposit> deposits) {
-            saved.addAll(deposits);
+            // copies, as a database would keep: later changes to the objects must not count as saved
+            deposits.forEach(d -> saved.add(new TimeDeposit(d.getId(), d.getPlanType(), d.getBalance(),
+                    d.getOpenedDate(), d.getLastInterestAppliedDate())));
         }
     }
 }
