@@ -22,4 +22,5 @@ Claude Sonnet 5.5 (`claude-sonnet-5-5`).
 Claude Pro subscription, 22 EUR per month. No separate API spend.
 
 Approximate tokens, from Claude Code's local records: 230,000 output, 900,000 written to the prompt
-cache and 47 million read from it.
+cache and 47 million read from it. The cache figures are mostly the conversation being re-read on
+every turn, so they grow with session length, not with the amount of code produced.
