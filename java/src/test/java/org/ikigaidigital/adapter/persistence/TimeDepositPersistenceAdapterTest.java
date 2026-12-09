@@ -14,6 +14,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.hibernate.SessionFactory;
+import jakarta.persistence.EntityManagerFactory;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -22,7 +24,7 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 
-@SpringBootTest
+@SpringBootTest(properties = "spring.jpa.properties.hibernate.generate_statistics=true")
 @Import(PostgresTestConfiguration.class)
 class TimeDepositPersistenceAdapterTest {
 
@@ -31,6 +33,9 @@ class TimeDepositPersistenceAdapterTest {
 
     @Autowired
     private JdbcTemplate jdbc;
+
+    @Autowired
+    private EntityManagerFactory entityManagerFactory;
 
     @BeforeEach
     void insertTwoDeposits() {
@@ -73,6 +78,16 @@ class TimeDepositPersistenceAdapterTest {
     }
 
     @Test
+    void loadsEveryDepositAndItsWithdrawalsWithOneQuery() {
+        var statistics = entityManagerFactory.unwrap(SessionFactory.class).getStatistics();
+        statistics.clear();
+
+        repository.findAllWithWithdrawals();
+
+        assertThat(statistics.getPrepareStatementCount()).isEqualTo(1);
+    }
+
+    @Test
     void savesTheBalanceAndTheLastInterestDate() {
         TimeDeposit deposit = repository.findAllForUpdate().get(0);
         deposit.setBalance(1001.33);
@@ -83,6 +98,9 @@ class TimeDepositPersistenceAdapterTest {
         assertThat(storedColumn("balance", 1)).isEqualTo("1001.33");
         assertThat(storedColumn("lastInterestAppliedDate", 1)).isEqualTo("2024-06-15");
         assertThat(storedColumn("balance", 2)).isEqualTo("2000.00");
+        // nothing but those two columns is touched
+        assertThat(storedColumn("planType", 1)).isEqualTo("basic");
+        assertThat(storedColumn("openedDate", 1)).isEqualTo("2024-01-01");
     }
 
     @Test

@@ -19,6 +19,7 @@ import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
@@ -90,6 +91,21 @@ class TimeDepositControllerTest {
                 "1 1000.83 2024-06-15",
                 "2 2005.00 2024-06-15",
                 "3 1200.00 never");
+    }
+
+    @Test
+    void returnsTheNewBalancesAfterAnUpdate() throws Exception {
+        jdbc.update("""
+                INSERT INTO "timeDeposits" ("id", "planType", "openedDate", "balance")
+                VALUES (1, 'basic', DATE '2024-01-01', 1000.00)""");
+
+        mvc.perform(post("/time-deposits/balance-updates").param("date", "2024-06-15"))
+                .andExpect(status().isNoContent());
+
+        mvc.perform(get("/time-deposits"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].balance").value(1000.83))
+                .andExpect(jsonPath("$[0].lastInterestAppliedDate").value("2024-06-15"));
     }
 
     @Test

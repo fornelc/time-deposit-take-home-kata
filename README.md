@@ -121,8 +121,8 @@ The packages are under `java/src/main/java/org/ikigaidigital`:
 | `adapter.web` | REST controller |
 | `adapter.persistence` | the port implemented with JPA |
 
-ArchUnit tests fail the build if code outside the adapters depends on them, or if the domain uses
-anything but plain Java.
+ArchUnit tests fail the build if code outside the adapters depends on them, if the two adapters
+depend on each other, or if the domain uses anything but plain Java.
 
 ### Key decisions
 
