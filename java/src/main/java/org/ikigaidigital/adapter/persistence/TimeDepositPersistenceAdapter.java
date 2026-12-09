@@ -1,6 +1,6 @@
 package org.ikigaidigital.adapter.persistence;
 
-import org.ikigaidigital.TimeDeposit;
+import org.ikigaidigital.domain.TimeDeposit;
 import org.ikigaidigital.application.TimeDepositRepository;
 import org.ikigaidigital.application.TimeDepositWithWithdrawals;
 import org.springframework.stereotype.Repository;

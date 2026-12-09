@@ -1,6 +1,6 @@
-package org.ikigaidigital.interest;
+package org.ikigaidigital.domain.interest;
 
-import org.ikigaidigital.TimeDeposit;
+import org.ikigaidigital.domain.TimeDeposit;
 
 /** 5% a year, once the deposit is more than 45 days old. */
 public class PremiumInterestStrategy implements InterestStrategy {

@@ -1,6 +1,6 @@
 package org.ikigaidigital.adapter.web;
 
-import org.ikigaidigital.TimeDeposit;
+import org.ikigaidigital.domain.TimeDeposit;
 import org.ikigaidigital.adapter.web.api.TimeDepositsApi;
 import org.ikigaidigital.adapter.web.model.Withdrawal;
 import org.ikigaidigital.application.ListTimeDeposits;

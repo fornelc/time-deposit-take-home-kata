@@ -1,7 +1,7 @@
 package org.ikigaidigital.application;
 
-import org.ikigaidigital.TimeDeposit;
-import org.ikigaidigital.TimeDepositCalculator;
+import org.ikigaidigital.domain.TimeDeposit;
+import org.ikigaidigital.domain.TimeDepositCalculator;
 import org.junit.jupiter.api.Test;
 
 import java.time.Clock;

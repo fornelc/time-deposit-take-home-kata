@@ -1,6 +1,6 @@
-package org.ikigaidigital.interest;
+package org.ikigaidigital.domain.interest;
 
-import org.ikigaidigital.TimeDeposit;
+import org.ikigaidigital.domain.TimeDeposit;
 
 /** The interest rule of one plan type. */
 public interface InterestStrategy {

@@ -1,10 +1,10 @@
 package org.ikigaidigital.adapter.persistence;
 
 import org.ikigaidigital.PostgresTestConfiguration;
-import org.ikigaidigital.TimeDeposit;
+import org.ikigaidigital.domain.TimeDeposit;
 import org.ikigaidigital.application.TimeDepositRepository;
 import org.ikigaidigital.application.TimeDepositWithWithdrawals;
-import org.ikigaidigital.application.Withdrawal;
+import org.ikigaidigital.domain.Withdrawal;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

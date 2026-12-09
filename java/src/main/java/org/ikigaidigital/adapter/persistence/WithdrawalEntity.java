@@ -3,7 +3,7 @@ package org.ikigaidigital.adapter.persistence;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
-import org.ikigaidigital.application.Withdrawal;
+import org.ikigaidigital.domain.Withdrawal;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;

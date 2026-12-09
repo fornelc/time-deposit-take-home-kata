@@ -1,6 +1,6 @@
-package org.ikigaidigital.interest;
+package org.ikigaidigital.domain.interest;
 
-import org.ikigaidigital.TimeDeposit;
+import org.ikigaidigital.domain.TimeDeposit;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;

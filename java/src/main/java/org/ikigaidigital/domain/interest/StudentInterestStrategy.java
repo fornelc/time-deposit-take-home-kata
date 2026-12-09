@@ -1,6 +1,6 @@
-package org.ikigaidigital.interest;
+package org.ikigaidigital.domain.interest;
 
-import org.ikigaidigital.TimeDeposit;
+import org.ikigaidigital.domain.TimeDeposit;
 
 /** 3% a year, from day 31 to day 365. */
 public class StudentInterestStrategy implements InterestStrategy {

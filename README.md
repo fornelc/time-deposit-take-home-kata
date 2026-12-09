@@ -116,12 +116,13 @@ The packages are under `java/src/main/java/org/ikigaidigital`:
 
 | Package | Contents |
 |---------|----------|
-| root and `interest` | domain: `TimeDeposit`, `TimeDepositCalculator` and one strategy per plan |
+| `domain` | `TimeDeposit`, `Withdrawal`, `TimeDepositCalculator`, and one strategy per plan in `domain.interest` |
 | `application` | use cases, and the `TimeDepositRepository` port |
 | `adapter.web` | REST controller |
 | `adapter.persistence` | the port implemented with JPA |
 
-An ArchUnit test fails the build if code outside the adapters depends on them.
+ArchUnit tests fail the build if code outside the adapters depends on them, or if the domain uses
+anything but plain Java.
 
 - **Adding a plan:** implement `InterestStrategy` and add it to the list in
   `TimeDepositCalculator`. The calculation loop doesn't change.
