@@ -124,6 +124,8 @@ The packages are under `java/src/main/java/org/ikigaidigital`:
 ArchUnit tests fail the build if code outside the adapters depends on them, or if the domain uses
 anything but plain Java.
 
+### Key decisions
+
 - **Adding a plan:** implement `InterestStrategy` and add it to the list in
   `TimeDepositCalculator`. The calculation loop doesn't change.
 - **Existing behaviour:** tests that assert literal values were written before the refactoring.
@@ -131,6 +133,3 @@ anything but plain Java.
   exact decimals, and the persistence adapter converts between them.
 - **Updates:** one transaction reads, calculates and saves, locking the rows so that two updates
   can't overwrite each other.
-
-At startup Flyway warns that PostgreSQL 19 is newer than the versions it has been verified with,
-and springdoc notes that the documentation pages are enabled. Both are expected.
